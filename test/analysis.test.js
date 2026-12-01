@@ -1,0 +1,10 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { factorial, poissonProbability, probabilities, estimateXg, expectedValue, decide } = require('../src/analysis');
+const { loadConfig } = require('../src/config');
+test('factorial and Poisson probability are deterministic', () => { assert.equal(factorial(5), 120); assert.ok(Math.abs(poissonProbability(1, 0) - Math.exp(-1)) < 1e-12); });
+test('Poisson probabilities produce a coherent 1X2 distribution', () => { const p = probabilities(1.4, 1.1); assert.ok(Math.abs(p.homeWin + p.draw + p.awayWin - 1) < .01); assert.ok(p.btts > 0 && p.btts < 1); });
+test('xG fallback is explicit and bounded', () => { const x = estimateXg({ home: { goalsForPerMatch: 2, goalsAgainstPerMatch: 1 }, away: { goalsForPerMatch: 1, goalsAgainstPerMatch: 1.5 } }); assert.equal(x.source, 'historical-goals-fallback'); assert.ok(x.homeXg > 0 && x.awayXg > 0); });
+test('EV follows probability times odds minus one', () => assert.ok(Math.abs(expectedValue(.5, 2.2) - .1) < 1e-12));
+test('decision returns NO BET for stale or low-quality evidence', () => { assert.equal(decide({ probability: .6, odds: 2, dataQuality: .4 }).decision, 'NO BET'); assert.equal(decide({ probability: .6, odds: 2, dataQuality: .8, stale: true }).decision, 'NO BET'); });
+test('approved cost limit cannot be raised above 157', () => { assert.equal(loadConfig({ MAX_REQUEST_COST: '157' }).MAX_REQUEST_COST, 157); assert.throws(() => loadConfig({ MAX_REQUEST_COST: '158' }), /157/); });
