@@ -99,6 +99,12 @@ app.get("/dashboard", (req, res) => {
   `);
 });
 app.get("/odds", authorized, async (req, res) => {
+    if (req.query.confirm !== "yes") {
+    return res.status(403).json({
+      status: "WAITING_FOR_APPROVAL",
+      message: "Explicit approval required before fetching odds"
+    });
+  }
   if (!API_KEY) {
     return res.status(500).json({ error: "API key missing" });
   }
