@@ -65,6 +65,39 @@ app.get("/quote", authorized, async (req, res) => {
   }
 });
 
+app.get("/dashboard", (req, res) => {
+  res.send(`
+    <!doctype html>
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>D-WISE Test</title>
+      </head>
+      <body style="font-family:Arial;padding:20px">
+        <h2>D-WISE – OddsRelay Test</h2>
+        <p>Weka DWISE access token yako hapa. Usimpe mtu mwingine.</p>
+        <input id="token" type="password" placeholder="DWISE access token" style="width:100%;padding:12px;box-sizing:border-box">
+        <button onclick="runTest()" style="margin-top:12px;padding:12px">Check quote</button>
+        <pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <script>
+          async function runTest() {
+            const token = document.getElementById("token").value;
+            const output = document.getElementById("result");
+            output.textContent = "Checking...";
+            try {
+              const response = await fetch("/quote", {
+                headers: { "Authorization": "Bearer " + token }
+              });
+              output.textContent = "HTTP " + response.status + "\\n" + await response.text();
+            } catch (error) {
+              output.textContent = "Request failed: " + error.message;
+            }
+          }
+        </script>
+      </body>
+    </html>
+  `);
+});
 app.listen(PORT, () => {
   console.log("D-WISE API is running");
 });
