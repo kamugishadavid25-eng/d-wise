@@ -98,6 +98,60 @@ app.get("/dashboard", (req, res) => {
     </html>
   `);
 });
+app.get("/odds", authorized, async (req, res) => {
+  if (!API_KEY) {
+    return res.status(500).json({ error: "API key missing" });
+  }
+
+  try {
+    const url = new URL("https://api.oddsrelay.io/v2/odds/raw");
+
+    url.searchParams.set("region", "tz");
+    url.searchParams.set("sports", "soccer");
+    url.searchParams.set("bookmakers", "sportybet_tz");
+    url.searchParams.set("inPlay", "exclude");
+    url.searchParams.set("includeLinks", "false");
+    url.searchParams.set("quote", "true");
+
+    const headers = {
+      "x-api-key": API_KEY,
+      "accept": "application/json"
+    };
+
+    const quoteResponse = await fetch(url, { headers });
+    const quote = await quoteResponse.json();
+
+    if (!quoteResponse.ok || !Number.isFinite(Number(quote.cost))) {
+      return res.status(quoteResponse.status || 502).json({
+        error: "Quote check failed",
+        details: quote
+      });
+    }
+
+    if (Number(quote.cost) > MAX_REQUEST_COST) {
+      return res.status(403).json({
+        status: "BLOCKED",
+        reason: "Cost limit exceeded",
+        cost: quote.cost,
+        limit: MAX_REQUEST_COST
+      });
+    }
+
+    url.searchParams.delete("quote");
+
+    const oddsResponse = await fetch(url, { headers });
+    const odds = await oddsResponse.text();
+
+    res.status(oddsResponse.status)
+      .type(oddsResponse.headers.get("content-type") || "application/json")
+      .send(odds);
+
+  } catch (error) {
+    res.status(502).json({
+      error: "Odds request failed"
+    });
+  }
+});
 app.listen(PORT, () => {
   console.log("D-WISE API is running");
 });
