@@ -98,6 +98,54 @@ app.get("/dashboard", (req, res) => {
     </html>
   `);
 });
+app.get("/check-cost", authorized, async (req, res) => {
+  if (!API_KEY) {
+    return res.status(500).json({ error: "API key missing" });
+  }
+
+  try {
+    const url = new URL("https://api.oddsrelay.io/v2/odds/raw");
+
+    url.searchParams.set("region", "tz");
+    url.searchParams.set("sports", "soccer");
+    url.searchParams.set("bookmakers", "sportybet_tz");
+    url.searchParams.set("inPlay", "exclude");
+    url.searchParams.set("includeLinks", "false");
+    url.searchParams.set("quote", "true");
+
+    const response = await fetch(url, {
+      headers: {
+        "x-api-key": API_KEY,
+        "accept": "application/json"
+      }
+    });
+
+    const quote = await response.json();
+
+    if (!response.ok || !Number.isFinite(Number(quote.cost))) {
+      return res.status(response.status || 502).json({
+        error: "Quote check failed",
+        details: quote
+      });
+    }
+
+    return res.json({
+      status: Number(quote.cost) <= MAX_REQUEST_COST
+        ? "WITHIN_LIMIT"
+        : "BLOCKED",
+      estimated_cost: quote.cost,
+      max_allowed_cost: MAX_REQUEST_COST,
+      remaining: quote.remaining,
+      rate_card: quote.rate_card,
+      odds_fetched: false
+    });
+
+  } catch (error) {
+    return res.status(502).json({
+      error: "Could not check quote"
+    });
+  }
+});
 app.get("/odds", authorized, async (req, res) => {
     if (req.query.confirm !== "yes") {
     return res.status(403).json({
