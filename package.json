@@ -9,10 +9,10 @@
     "check": "node --check server.js && node --check src/config.js && node --check src/analysis.js && node --check src/providers.js && node --check src/database.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
-    "better-sqlite3": "^11.7.0",
+    "better-sqlite3": "12.11.1",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0"
