@@ -15,7 +15,7 @@ npm test
 npm start
 ```
 
-Production uses PostgreSQL when `DATABASE_URL` is present; Render/Neon should set `NODE_ENV=production`, `DATABASE_URL` server-side, `USE_MOCK_DATA=false`, `PAID_ODDS_ENABLED=false`, and `MAX_REQUEST_COST=157`. Run `npm run migrate` once against the target Neon database before starting the service. The PostgreSQL adapter uses a bounded `pg` pool, parameterized queries, transactional row-locked settlement, and never logs the connection string. SQLite remains available only when `DATABASE_URL` is absent in local development or tests.
+Production uses PostgreSQL when `DATABASE_URL` is present; Render/Neon should set `NODE_ENV=production`, `DATABASE_URL` server-side, `USE_MOCK_DATA=false`, `PAID_ODDS_ENABLED=false`, and `MAX_REQUEST_COST=157`. Run `npm run migrate` once against the target Neon database before starting the service. The PostgreSQL adapter uses a bounded `pg` pool, parameterized queries, transactional row-locked settlement, and never logs the connection string. SQLite is a development/test-only dependency and is lazy-loaded only when `DATABASE_URL` is absent, so Render's production install does not compile the native SQLite module.
 
 Open `http://localhost:3000/`. API routes include `/health`, `/api/provider-status`, `/api/fixtures`, `/api/analyze`, `/api/predictions`, `/api/no-bets`, `/api/predictions/:id/settle`, and `/api/performance`.
 

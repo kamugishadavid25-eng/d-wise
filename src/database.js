@@ -1,6 +1,5 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const Database = require('better-sqlite3');
 const { Pool } = require('pg');
 const { migratePostgres } = require('./migrate');
 
@@ -12,6 +11,7 @@ function calculateProfit(row, result) {
 }
 
 function createSqliteDatabase(filename) {
+  const Database = require('better-sqlite3');
   fs.mkdirSync(path.dirname(path.resolve(filename)), { recursive: true });
   const db = new Database(filename);
   db.pragma('journal_mode = WAL');
