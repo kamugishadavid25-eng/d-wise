@@ -15,7 +15,7 @@ npm test
 npm start
 ```
 
-Open `http://localhost:3000/`. API routes include `/health`, `/api/provider-status`, `/api/fixtures`, `/api/analyze`, `/api/predictions`, `/api/no-bets`, and `/api/performance`.
+Open `http://localhost:3000/`. API routes include `/health`, `/api/provider-status`, `/api/fixtures`, `/api/analyze`, `/api/predictions`, `/api/no-bets`, `/api/predictions/:id/settle`, and `/api/performance`.
 
 ## Safety
 
@@ -23,4 +23,4 @@ Keep `ODDSRELAY_API_KEY` and `DWISE_ACCESS_TOKEN` server-side. Never commit `.en
 
 ## Supported model stage
 
-The current engine includes historical-goals fallback xG estimation, Poisson score probabilities, 1X2, double chance, BTTS, total goals, fair odds, implied probability, EV, uncertainty/data-quality-aware BET/NO BET decisions, SQLite persistence, explicit NO BET records, and a paper-trading dashboard. Corners, cards, player markets, injuries, and external xG are unsupported until reliable providers and market-specific data are connected; the provider status endpoint reports this boundary.
+The current engine includes historical-goals fallback xG estimation, Poisson score probabilities, 1X2, double chance, BTTS, total goals, fair odds, implied probability, EV, uncertainty/data-quality-aware BET/NO BET decisions, SQLite persistence, explicit NO BET records, immutable WIN/LOSS/PUSH/VOID settlement, and a paper-trading dashboard. Corners, cards, player markets, injuries, and external xG are unsupported until reliable providers and market-specific data are connected; the provider status endpoint reports this boundary.
