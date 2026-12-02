@@ -1,1 +1,78 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D-WISE | Paper Intelligence</title><style>:root{font-family:Inter,system-ui;background:#09111f;color:#e8eef8;--muted:#8da0ba;--line:#20314b;--accent:#62e6b8;--warn:#ffd166}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#163657,transparent 38%),#09111f}main{max-width:1100px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--line);padding-bottom:20px}.brand{letter-spacing:.16em;font-weight:800}.tag{color:var(--accent);font-size:.78rem}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.card{background:#101d30;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 28px #0003}.metric{font-size:1.55rem;font-weight:800;margin-top:8px}.muted{color:var(--muted);font-size:.86rem}.section{margin-top:26px}button{background:var(--accent);border:0;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer}button.secondary{background:#1c2e48;color:#e8eef8}select,input{background:#0a1526;color:#e8eef8;border:1px solid var(--line);padding:10px;border-radius:8px;width:100%}.row{display:flex;gap:10px;align-items:center}.fixture{display:flex;justify-content:space-between;gap:16px;align-items:center}.pill{padding:4px 8px;border-radius:999px;background:#173f3a;color:var(--accent);font-size:.78rem}.bet{color:var(--accent);font-weight:800}.no{color:var(--warn);font-weight:800}pre{white-space:pre-wrap;overflow:auto;color:#b5c7df}@media(max-width:700px){main{padding:16px}.grid{grid-template-columns:repeat(2,1fr)}.fixture{align-items:flex-start;flex-direction:column}.top{align-items:flex-start;flex-direction:column}}</style></head><body><main><header class="top"><div><div class="brand">D—WISE</div><div class="muted">Conservative football intelligence · PAPER TRADING ONLY</div></div><span id="status" class="pill">connecting</span></header><section class="grid"><div class="card"><div class="muted">Official bets</div><div id="bets" class="metric">—</div></div><div class="card"><div class="muted">NO BET decisions</div><div id="nobets" class="metric">—</div></div><div class="card"><div class="muted">Paper ROI</div><div id="roi" class="metric">—</div></div><div class="card"><div class="muted">Data mode</div><div id="mode" class="metric" style="font-size:1.1rem">—</div></div></section><section class="section card"><div class="row" style="justify-content:space-between"><h2>Upcoming fixtures</h2><button class="secondary" onclick="loadAll()">Refresh</button></div><div id="fixtures" class="muted">Loading…</div></section><section class="section card"><h2>Connector console</h2><p class="muted">This demo uses the mock provider by default. Paid OddsRelay access is disabled; no paid units are consumed.</p><pre id="console">Loading provider status…</pre></section><section class="section card"><h2>How to use the GitHub connector</h2><p class="muted">Use the authenticated GitHub CLI to list repositories, inspect metadata and history, clone a repository for local audit, and push approved changes. Never expose tokens; repository operations are separate from this paper-trading app.</p></section></main><script>async function get(p,o){const r=await fetch(p,o);return r.json()}async function loadAll(){const [h,f,s,p]=await Promise.all([get('/health'),get('/api/fixtures'),get('/api/provider-status'),get('/api/performance')]);status.textContent=h.status;mode.textContent=h.mode; bets.textContent=p.officialPredictions; nobets.textContent=p.noBets; roi.textContent=p.roi===null?'—':(p.roi*100).toFixed(1)+'%';console.textContent=JSON.stringify(s,null,2);fixtures.innerHTML=f.fixtures.map(x=>`<div class="fixture" style="border-top:1px solid var(--line);padding:14px 0"><div><strong>${x.home_team||x.homeTeam} vs ${x.away_team||x.awayTeam}</strong><div class="muted">${x.league||''} · ${new Date(x.kickoff).toLocaleString()}</div></div><span class="pill">ANALYZE VIA API</span></div>`).join('')||'No fixtures available.'}loadAll().catch(e=>{status.textContent='offline';console.textContent=e.message})</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>D-WISE | Paper Intelligence</title>
+  <style>
+    :root{font-family:Inter,system-ui;background:#09111f;color:#e8eef8;--muted:#8da0ba;--line:#20314b;--accent:#62e6b8;--warn:#ffd166;--danger:#ff8b8b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#163657,transparent 38%),#09111f}main{max-width:1100px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--line);padding-bottom:20px}.brand{letter-spacing:.16em;font-weight:800}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.card{background:#101d30;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 28px #0003}.metric{font-size:1.55rem;font-weight:800;margin-top:8px}.muted{color:var(--muted);font-size:.86rem}.section{margin-top:26px}button{background:var(--accent);border:0;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer}button.secondary{background:#1c2e48;color:#e8eef8}input{background:#0a1526;color:#e8eef8;border:1px solid var(--line);padding:10px;border-radius:8px;width:100%;margin:8px 0}.row{display:flex;gap:10px;align-items:center}.pill{padding:4px 8px;border-radius:999px;background:#173f3a;color:var(--accent);font-size:.78rem}.error{color:var(--danger)}.fixture{display:flex;justify-content:space-between;gap:16px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.empty{padding:14px 0}.login{max-width:420px;margin:36px auto}.hidden{display:none}pre{white-space:pre-wrap;overflow:auto;color:#b5c7df}@media(max-width:700px){main{padding:16px}.grid{grid-template-columns:repeat(2,1fr)}.fixture{align-items:flex-start;flex-direction:column}.top{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main>
+    <section id="login-card" class="card login hidden">
+      <h1>Dashboard sign in</h1>
+      <p class="muted">Use the D-WISE dashboard password. It is never placed in browser JavaScript or returned by the server.</p>
+      <form id="login-form">
+        <label for="password" class="muted">Dashboard password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required minlength="12">
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="login-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <header class="top"><div><div class="brand">D—WISE</div><div class="muted">Conservative football intelligence · PAPER TRADING ONLY</div></div><div class="row"><span id="status" class="pill">connecting</span><button id="logout" class="secondary" type="button">Sign out</button></div></header>
+      <section class="grid"><div class="card"><div class="muted">Official bets</div><div id="bets" class="metric">—</div></div><div class="card"><div class="muted">NO BET decisions</div><div id="nobets" class="metric">—</div></div><div class="card"><div class="muted">Paper ROI</div><div id="roi" class="metric">—</div></div><div class="card"><div class="muted">Data mode</div><div id="mode" class="metric" style="font-size:1.1rem">—</div></div></section>
+      <section class="section card"><div class="row" style="justify-content:space-between"><h2>Upcoming fixtures</h2><button id="refresh" class="secondary" type="button">Refresh fixtures</button></div><div id="fixtures" class="muted">Loading…</div></section>
+      <section class="section card"><h2>Connector console</h2><p class="muted">Paid OddsRelay access is disabled; no paid units are consumed.</p><pre id="console">Loading provider status…</pre></section>
+      <section class="section card"><h2>Security</h2><p class="muted">The dashboard uses a secure HttpOnly session cookie. API Bearer tokens are never exposed to this page.</p></section>
+    </section>
+  </main>
+  <script>
+    let csrfToken = null;
+    const $ = id => document.getElementById(id);
+    function showLogin(message = '') { $('dashboard').classList.add('hidden'); $('login-card').classList.remove('hidden'); $('login-error').textContent = message; }
+    function showDashboard() { $('login-card').classList.add('hidden'); $('dashboard').classList.remove('hidden'); }
+    function formatRoi(value) { return typeof value === 'number' && Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : '—'; }
+    async function request(path, options = {}) {
+      const response = await fetch(path, { credentials: 'same-origin', ...options, headers: { ...(options.headers || {}), ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}) } });
+      let body = null;
+      try { body = await response.json(); } catch { body = {}; }
+      if (response.status === 401) { showLogin('Session expired or sign in is required.'); throw new Error('UNAUTHORIZED'); }
+      if (response.status === 403) throw new Error(body.error || 'This action is not allowed.');
+      if (response.status === 429) throw new Error('Too many requests. Please wait and try again.');
+      if (!response.ok) throw new Error(body.error || 'The server could not complete the request.');
+      return body;
+    }
+    function renderFixtures(items) {
+      const target = $('fixtures'); target.replaceChildren();
+      if (!Array.isArray(items) || items.length === 0) { target.textContent = 'No fixtures available.'; return; }
+      for (const fixture of items) {
+        const row = document.createElement('div'); row.className = 'fixture';
+        const details = document.createElement('div'); const title = document.createElement('strong');
+        title.textContent = `${fixture.home_team || fixture.homeTeam || 'Home'} vs ${fixture.away_team || fixture.awayTeam || 'Away'}`;
+        const meta = document.createElement('div'); meta.className = 'muted'; meta.textContent = `${fixture.league || ''} · ${fixture.kickoff ? new Date(fixture.kickoff).toLocaleString() : 'Kickoff unavailable'}`;
+        details.append(title, meta); const badge = document.createElement('span'); badge.className = 'pill'; badge.textContent = 'ANALYZE VIA API'; row.append(details, badge); target.append(row);
+      }
+    }
+    async function loadAll() {
+      $('status').textContent = 'connecting';
+      const health = await request('/health'); $('status').textContent = health.status || 'ok'; $('mode').textContent = health.mode || 'unknown';
+      const results = await Promise.allSettled([request('/api/fixtures'), request('/api/provider-status'), request('/api/performance')]);
+      const [fixtures, provider, performance] = results;
+      if (fixtures.status === 'fulfilled') renderFixtures(fixtures.value.fixtures); else $('fixtures').textContent = fixtures.reason.message;
+      $('console').textContent = provider.status === 'fulfilled' ? JSON.stringify(provider.value, null, 2) : provider.reason.message;
+      if (performance.status === 'fulfilled') { $('bets').textContent = Number.isFinite(performance.value.officialPredictions) ? performance.value.officialPredictions : '—'; $('nobets').textContent = Number.isFinite(performance.value.noBets) ? performance.value.noBets : '—'; $('roi').textContent = formatRoi(performance.value.roi); } else { $('bets').textContent = '—'; $('nobets').textContent = '—'; $('roi').textContent = performance.reason.message; }
+    }
+    async function initialize() {
+      try { const session = await request('/auth/session'); csrfToken = session.csrfToken; showDashboard(); await loadAll(); }
+      catch (error) { if (error.message !== 'UNAUTHORIZED') showLogin(error.message); }
+    }
+    $('login-form').addEventListener('submit', async event => { event.preventDefault(); $('login-error').textContent = ''; try { await request('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('password').value }) }); $('password').value = ''; await initialize(); } catch (error) { $('login-error').textContent = error.message === 'UNAUTHORIZED' ? 'Invalid dashboard credentials.' : error.message; } });
+    $('logout').addEventListener('click', async () => { try { await request('/auth/logout', { method: 'POST' }); csrfToken = null; showLogin('Signed out.'); } catch (error) { $('login-error').textContent = error.message; } });
+    $('refresh').addEventListener('click', async () => { try { await request('/api/fixtures/refresh', { method: 'POST' }); await loadAll(); } catch (error) { $('status').textContent = error.message; } });
+    initialize();
+  </script>
+</body>
+</html>
